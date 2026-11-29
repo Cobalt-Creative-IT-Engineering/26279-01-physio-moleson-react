@@ -392,6 +392,7 @@ const GQL_GLOBAL = `
         reseauxSociaux { facebook instagram linkedin whatsapp }
         horaireSecretariat { jours horaires }
         carteGoogle
+        priseDeRendezVousGeneral
       }
     }
   }
@@ -405,6 +406,7 @@ type GQLGlobalResponse = {
       resume: string | null;
       horaireSecretariat: { jours: string | null; horaires: string | null }[] | null;
       carteGoogle: string | null;
+      priseDeRendezVousGeneral: string | null;
       logo: GQLMediaEdge;
       adresses: { lieu: string | null; adresse: string | null; npa: string | null; ville: string | null }[] | null;
       reseauxSociaux: { facebook: string | null; instagram: string | null; linkedin: string | null; whatsapp: string | null } | null;
@@ -444,6 +446,7 @@ function fromGQLGlobal(d: GQLGlobalResponse | null): GlobalOptions | null {
     secretariat: (g.horaireSecretariat ?? [])
       .map((h) => ({ jours: h.jours?.trim() ?? "", horaires: h.horaires?.trim() ?? "" }))
       .filter((h) => h.jours),
+    rendezVous: g.priseDeRendezVousGeneral?.trim() ? lienInterne(g.priseDeRendezVousGeneral.trim()) : "",
     phone: g.telephone ?? "",
     whatsappNumero: /^https?:\/\//i.test(g.reseauxSociaux?.whatsapp?.trim() ?? "")
       ? ""

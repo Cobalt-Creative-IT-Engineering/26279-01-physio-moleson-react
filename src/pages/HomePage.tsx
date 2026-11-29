@@ -3,6 +3,7 @@ import { useAccueilOptions } from "../hooks/useWordPress";
 import type { AccueilOptions, AccueilValeur } from "../types/wordpress";
 import { SiteHeader } from "../components/layout";
 import { setPageMeta } from "../lib/meta";
+import { lienProps } from "../lib/wordpress";
 import { useReveal } from "../hooks/useReveal";
 
 /* Tout le contenu de l'accueil vient d'ACF (page d'options « Accueil ») :
@@ -16,11 +17,6 @@ function lignesTitre(titre: string): string[] {
 
 const reducedMotion = () =>
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-
-/** Lien externe → nouvel onglet ; interne → navigation SPA. */
-function linkProps(url: string) {
-  return /^https?:/.test(url) ? { href: url, target: "_blank", rel: "noopener" } : { href: url };
-}
 
 /* ─── Héros : vidéo en boucle sur fond rayé ────────────────────────────── */
 
@@ -109,12 +105,12 @@ function Heros({ data, loading }: { data: AccueilOptions["heros"] | undefined; l
               style={{ animationDelay: `${afterTitle + 400}ms` }}
             >
               {primary && (
-                <a {...linkProps(primary.url)} className="btn btn-jaune">
+                <a {...lienProps(primary.url)} className="btn btn-jaune">
                   {primary.label} <span aria-hidden>→</span>
                 </a>
               )}
               {secondary && (
-                <a {...linkProps(secondary.url)} className="btn btn-contour">
+                <a {...lienProps(secondary.url)} className="btn btn-contour">
                   {secondary.label}
                 </a>
               )}
@@ -206,7 +202,7 @@ export function HomePage() {
             {/* Enveloppe : la transition de .reveal écraserait celles du bouton. */}
             {sloganCta && (
               <div className="reveal reveal-droite [--reveal-delay:300ms]">
-                <a {...linkProps(sloganCta.url)} className="btn btn-ligne">{sloganCta.label} →</a>
+                <a {...lienProps(sloganCta.url)} className="btn btn-ligne">{sloganCta.label} →</a>
               </div>
             )}
           </div>

@@ -171,7 +171,7 @@ Seule exception, faute de champ ACF : le lien Tbooking de l'en-tête et du pied 
 | Équipe | type `therapeutes` + page d'options `pageEquipe`, groupe `equipe` | fiches (rôle, biographie, spécialités, langues `langue`, `ordre` dans le carrousel, photo, URL Tbooking) ; `bannerEquipe`, `imageDeFond` du carrousel, relation `therapeute` (sélection, vide = tous) |
 | FAQ | type `faqQuestions` + page d'options `pageFAQs`, groupe `pageFaq` | questions (question, réponse, catégories) ; `bannerFaq` (sous-champ `sousTitrre`, faute conservée), relation `faq` (sélection et ordre, vide = toutes) |
 | Conditions d'utilisation (`/conditions-utilisation`) | texte dans `ConditionsPage.tsx` (pas de WordPress) ; coordonnées de l'exploitant depuis `optGlobale` | liée depuis la bannière des cookies et le pied de page |
-| Contact, en-tête, pied de page | page d'options `optGlobale`, groupe `optionsGlobale` | téléphone, e-mail, adresses, horaires du secrétariat (`horaireSecretariat` : jours, horaires), réseaux sociaux (WhatsApp : lien ou simple numéro), carte (`carteGoogle` : URL d'intégration Google Maps, sinon recherche sur la première adresse), logo, résumé. La bannière Contact reprend la vidéo de l'accueil. |
+| Contact, en-tête, pied de page | page d'options `optGlobale`, groupe `optionsGlobale` | téléphone, e-mail, adresses, horaires du secrétariat (`horaireSecretariat` : jours, horaires), réseaux sociaux (WhatsApp : lien ou simple numéro), carte (`carteGoogle` : URL d'intégration Google Maps, sinon recherche sur la première adresse), logo, résumé, lien global de prise de rendez-vous (`priseDeRendezVousGeneral` : en-tête, pied de page, cartes de prestation ; vide = boutons masqués). La bannière Contact reprend la vidéo de l'accueil. |
 
 Règles à respecter côté WordPress, toutes apprises à nos dépens :
 
@@ -198,7 +198,6 @@ Les principaux points d'entrée de configuration :
 
 - `src/config/site.ts`
   - `SITE_CONFIG` — nom du site, langue, description (utilisés comme valeurs par défaut pour les meta tags)
-  - `TBOOKING_URL` — prise de rendez-vous de l'en-tête et du pied de page (les autres boutons Tbooking viennent d'ACF et sont masqués sans URL)
   - `NAV_ITEMS` — items de navigation
   - `ACTIVE_THEME` — sélectionne le thème visuel actif (voir [src/themes/](src/themes/))
 - `src/hooks/useWordPress.ts` — une requête GraphQL et sa fonction de mapping `fromGQL*` par page ; c'est là qu'on adapte un champ ACF renommé

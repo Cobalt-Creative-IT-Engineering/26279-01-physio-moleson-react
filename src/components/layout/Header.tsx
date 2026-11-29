@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { NAV_ITEMS, TBOOKING_URL } from "../../config/site";
+import { NAV_ITEMS } from "../../config/site";
+import { lienProps } from "../../lib/wordpress";
 import { useGlobalOptions } from "../../hooks/useWordPress";
 import { lienTel } from "../../lib/telephone";
 import { useRoute } from "../../hooks/useRoute";
@@ -28,6 +29,8 @@ export function SiteHeader() {
   // Téléphone des options globales ACF ; masqué tant qu'il est vide.
   const { data: g } = useGlobalOptions();
   const phone = g?.phone ?? "";
+  // Lien global de prise de rendez-vous (ACF) ; bouton masqué s'il est vide.
+  const rdv = g?.rendezVous ?? "";
 
   const isActive = (url: string) => (url === "/" ? route === "/" : route.startsWith(url));
 
@@ -71,9 +74,11 @@ export function SiteHeader() {
             {phone}
           </a>
         )}
-        <a href={TBOOKING_URL} target="_blank" rel="noopener" className="btn btn-jaune btn-nav">
-          Prendre rendez-vous
-        </a>
+        {rdv && (
+          <a {...lienProps(rdv)} className="btn btn-jaune btn-nav">
+            Prendre rendez-vous
+          </a>
+        )}
       </nav>
 
       <button
@@ -129,9 +134,11 @@ export function SiteHeader() {
                 {phone}
               </a>
             )}
-            <a href={TBOOKING_URL} target="_blank" rel="noopener" className="btn btn-jaune self-start mt-6">
-              Prendre rendez-vous <span aria-hidden>→</span>
-            </a>
+            {rdv && (
+              <a {...lienProps(rdv)} className="btn btn-jaune self-start mt-6">
+                Prendre rendez-vous <span aria-hidden>→</span>
+              </a>
+            )}
           </nav>
         </div>,
         document.body

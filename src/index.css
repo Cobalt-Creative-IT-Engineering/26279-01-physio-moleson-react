@@ -333,7 +333,8 @@ a:not(.btn):hover { text-decoration: underline; text-underline-offset: 4px; }
     background: var(--color-vert);
     color: var(--color-on-dark);
   }
-  .on-dark .btn-jaune:hover {
+  .on-dark .btn-jaune:hover,
+  .prestation:hover .btn-jaune:hover {
     background: var(--color-on-dark);
     color: var(--color-ink);
   }
@@ -563,7 +564,7 @@ a:not(.btn):hover { text-decoration: underline; text-underline-offset: 4px; }
      annulées par la règle globale prefers-reduced-motion. */
   .equipe-slider {
     --biais: clamp(36px, 6vw, 100px);
-    --losange: clamp(280px, 42vw, 520px);
+    --losange: clamp(300px, 46vw, 600px);
     /* Écart central → voisin, déduit de la taille : le voisin réduit (0,58)
        commence après le losange central, l'espace de 8 px et la flèche de
        44 px (0,79 × losange + 52 px), avec un peu d'air. */
@@ -613,10 +614,13 @@ a:not(.btn):hover { text-decoration: underline; text-underline-offset: 4px; }
     clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
     background: var(--color-vert-raye);
   }
+  /* Même cadrage que la fiche : recadrage calé vers le haut, pour garder
+     le visage entier quel que soit le format de la photo WP. */
   .eq-losange img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: 50% 30%;
     user-select: none;
   }
   .eq-item[data-pos="centre"] {
@@ -663,7 +667,7 @@ a:not(.btn):hover { text-decoration: underline; text-underline-offset: 4px; }
   /* Petits écrans : place au seul portrait central, flèches sur les bords. */
   @media (max-width: 640px) {
     /* Le losange laisse 2 × 52 px pour les flèches sur les bords. */
-    .equipe-slider { --losange: min(calc(100vw - 112px), 360px); }
+    .equipe-slider { --losange: min(calc(100vw - 112px), 400px); }
     .eq-item[data-pos="gauche"],
     .eq-item[data-pos="droite"] { opacity: 0; pointer-events: none; }
     .eq-fleche-g { left: 0; }

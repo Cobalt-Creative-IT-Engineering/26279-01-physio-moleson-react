@@ -1,8 +1,9 @@
-import { useEffect } from "react";
-import { usePagePrestations } from "../hooks/useWordPress";
+import { useEffect, useId, useState } from "react";
+import { usePagePrestations, useGlobalOptions } from "../hooks/useWordPress";
 import { PageBanner, BannerText } from "../components/layout";
 import { WPContent, Apparition, delaiApparition } from "../components/ui";
 import { setPageMeta } from "../lib/meta";
+import { lienProps } from "../lib/wordpress";
 
 /**
  * Pictogramme venant de WordPress : deux SVG superposés, la version fixe au
@@ -20,9 +21,48 @@ function IconeWP({ fixe, mouvement }: { fixe: string | null; mouvement: string |
   );
 }
 
-/** Lien externe → nouvel onglet ; interne → navigation SPA. */
-function linkProps(url: string) {
-  return /^https?:/.test(url) ? { href: url, target: "_blank", rel: "noopener" } : { href: url };
+/**
+ * Description repliée sous un « Voir plus » : dépliage en hauteur (grille
+ * 0fr → 1fr), texte retiré du clavier et des lecteurs d'écran tant qu'il est
+ * replié (`inert`). Contient aussi le bouton de prise de rendez-vous. Le
+ * bouton « Voir plus » hérite de la couleur de la carte (blanc au survol).
+ */
+function Description({ html, rdv }: { html: string; rdv: string }) {
+  const [ouvert, setOuvert] = useState(false);
+  const id = useId();
+  return (
+    <>
+      <div
+        id={id}
+        // React 18 ne connaît pas `inert` : attribut passé tel quel.
+        {...(ouvert ? {} : ({ inert: "" } as Record<string, string>))}
+        className={`grid transition-[grid-template-rows] duration-300 ease-out ${ouvert ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+      >
+        <div className="overflow-hidden">
+          {html && <WPContent html={html} className="text-[16px] leading-[1.6]" />}
+          {/* Lien global de prise de rendez-vous, déplié avec le texte ;
+              masqué si le champ ACF est vide. Marge autour : le rebond
+              du bouton ne doit pas être rogné par l’overflow du dépliage. */}
+          {rdv && (
+            <div className="pt-4 pb-2 px-2 -mx-2">
+              <a {...lienProps(rdv)} className="btn btn-jaune">
+                Prendre rendez-vous <span aria-hidden>→</span>
+              </a>
+            </div>
+          )}
+        </div>
+      </div>
+      <button
+        type="button"
+        aria-expanded={ouvert}
+        aria-controls={id}
+        onClick={() => setOuvert((o) => !o)}
+        className="self-start font-display font-medium text-[19px] underline underline-offset-4 decoration-1"
+      >
+        {ouvert ? "Voir moins" : "Voir plus"}
+      </button>
+    </>
+  );
 }
 
 /**
@@ -32,6 +72,8 @@ function linkProps(url: string) {
  */
 export function PrestationsPage() {
   const { data } = usePagePrestations();
+  // Lien global de prise de rendez-vous (options globales ACF).
+  const rdv = useGlobalOptions().data?.rendezVous ?? "";
 
   useEffect(() => {
     setPageMeta({
@@ -67,7 +109,7 @@ export function PrestationsPage() {
                 <article className="prestation flex-1">
                   <IconeWP fixe={p.icone.fixe} mouvement={p.icone.mouvement} />
                   <h2 className="text-[24px]">{p.titre}</h2>
-                  {p.description && <WPContent html={p.description} className="text-[16px] leading-[1.6]" />}
+                  {(p.description || rdv) && <Description html={p.description} rdv={rdv} />}
                 </article>
               </div>
             ))}
@@ -89,7 +131,7 @@ export function PrestationsPage() {
                 )}
                 {sensoBouton && (
                   <div className="flex flex-wrap gap-3 mt-1">
-                    <a {...linkProps(sensoBouton.url)} className="btn btn-jaune">
+                    <a {...lienProps(sensoBouton.url)} className="btn btn-jaune">
                       {sensoBouton.label} <span aria-hidden>→</span>
                     </a>
                   </div>

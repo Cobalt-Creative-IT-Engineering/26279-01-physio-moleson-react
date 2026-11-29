@@ -131,6 +131,11 @@ export function lienInterne(url: string): string {
   return url;
 }
 
+/** Props d'un lien : externe → nouvel onglet ; interne → navigation SPA. */
+export function lienProps(url: string) {
+  return /^https?:/.test(url) ? { href: url, target: "_blank", rel: "noopener" } : { href: url };
+}
+
 export async function graphqlFetch<T>(query: string, variables?: Record<string, unknown>): Promise<T> {
   const res = await fetch(GRAPHQL_URL, {
     method: "POST",

@@ -1,4 +1,5 @@
-import { SITE_CONFIG, NAV_ITEMS, TBOOKING_URL, PAGE_CONFIDENTIALITE } from "../../config/site";
+import { SITE_CONFIG, NAV_ITEMS, PAGE_CONFIDENTIALITE } from "../../config/site";
+import { lienProps } from "../../lib/wordpress";
 import { lienTel } from "../../lib/telephone";
 import { useGlobalOptions } from "../../hooks/useWordPress";
 import { Logo, SocialLinks } from "../ui";
@@ -47,7 +48,7 @@ export function Footer() {
           {NAV_ITEMS.map((item) => (
             <a key={item.id} href={item.url}>{item.title}</a>
           ))}
-          <a href={TBOOKING_URL} target="_blank" rel="noopener">Prendre rendez-vous</a>
+          {g?.rendezVous && <a {...lienProps(g.rendezVous)}>Prendre rendez-vous</a>}
         </div>
 
         <div className="flex flex-col gap-1.5">

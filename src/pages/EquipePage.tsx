@@ -199,14 +199,25 @@ function Portrait({ m, onClose }: { m: Membre; onClose: () => void }) {
         className="relative bg-bg rounded-card max-w-[1000px] w-full max-h-[92vh] overflow-auto flex flex-wrap"
         style={{ animation: "slideUp 300ms cubic-bezier(0.2,0,0,1)" }}
       >
-        <div className="flex-[1_1_360px] min-h-[340px] bg-sable relative">
-          {m.photo ? (
-            <img src={m.photo.url} alt={m.photo.alt || m.name} className="absolute inset-0 w-full h-full object-cover" />
-          ) : (
-            <div className="ph absolute inset-0">
-              <span className="ph-label">Portrait</span>
-            </div>
-          )}
+        {/* Photo encadrée : cadre 4:5 identique pour chaque thérapeute, en
+            retrait des bords de la fiche, coins « portrait » (18 px). Les
+            photos WP vont de 2:3 à 9:10 : recadrage léger, calé vers le haut
+            pour garder le visage. Côte à côte (fenêtre ≥ 800 px), le cadre
+            reste en place pendant que le texte défile. */}
+        <div className="flex-[1_1_360px] self-start p-[clamp(12px,1.6vw,20px)] min-[800px]:sticky min-[800px]:top-0">
+          <div className="relative aspect-[4/5] max-h-[calc(92vh-40px)] mx-auto rounded-card overflow-hidden bg-sable">
+            {m.photo ? (
+              <img
+                src={m.photo.url}
+                alt={m.photo.alt || m.name}
+                className="absolute inset-0 w-full h-full object-cover object-[50%_30%]"
+              />
+            ) : (
+              <div className="ph absolute inset-0">
+                <span className="ph-label">Portrait</span>
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="flex-[1_1_400px] p-[clamp(28px,4vw,48px)] flex flex-col gap-2.5">

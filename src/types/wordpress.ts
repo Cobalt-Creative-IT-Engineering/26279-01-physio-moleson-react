@@ -134,6 +134,8 @@ export interface GlobalOptions {
   carte: string;
   /** Horaires du secrétariat téléphonique (répéteur `horaireSecretariat`). */
   secretariat: { jours: string; horaires: string }[];
+  /** Lien global de prise de rendez-vous (`priseDeRendezVousGeneral`), vide = boutons masqués. */
+  rendezVous: string;
   phone:     string;
   /** Numéro WhatsApp tel que saisi (vide si le champ contient un lien). */
   whatsappNumero: string;

@@ -27,12 +27,6 @@ export const SITE_CONFIG = {
   description: "Cabinet de physiothérapie à Bulle. Une équipe de cinq thérapeutes diplômé·e·s à votre écoute, au pied du Moléson.",
 } as const;
 
-// ─── Prise de rendez-vous ─────────────────────────────────────────────────
-// Agenda Tbooking du cabinet, ouvert dans un nouvel onglet. Une fiche
-// thérapeute peut fournir son propre lien (champ ACF `urlTbooking`).
-
-export const TBOOKING_URL = "https://www.tbooking.ch/fr/physio-du-moleson/2854-3711";
-
 // ─── Formulaire de contact ────────────────────────────────────────────────
 // Envoi par Contact Form 7 (API REST de WordPress), protégé par Cloudflare
 // Turnstile. Valeurs publiques : l'identifiant du formulaire CF7 et la clé de
@@ -44,7 +38,7 @@ export const CONTACT_FORM_ID: string = "752";
 export const TURNSTILE_SITE_KEY: string = "0x4AAAAAAGLtT5qZL2dQwi0d";
 
 // ─── Navigation principale ────────────────────────────────────────────────
-// Le bouton « Prendre rendez-vous » (TBOOKING_URL) s'ajoute à droite.
+// Le bouton « Prendre rendez-vous » (ACF `priseDeRendezVousGeneral`) s'ajoute à droite.
 
 /**
  * Page « Conditions d'utilisation et protection des données », liée depuis
