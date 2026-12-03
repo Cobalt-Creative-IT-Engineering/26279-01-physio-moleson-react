@@ -12,7 +12,9 @@ export const ACTIVE_THEME: ThemeName = "base";
 export const FORCE_COMING_SOON = false;
 
 export const COMING_SOON_UNTIL: Date | null = (() => {
-  const raw = import.meta.env.VITE_COMING_SOON_UNTIL;
+  // `?.` : ce fichier est aussi chargé sous Node par vite.config.ts (SEO), où
+  // import.meta.env n'existe pas. Dans le navigateur, Vite le remplace.
+  const raw = import.meta.env?.VITE_COMING_SOON_UNTIL;
   if (typeof raw !== "string" || !raw) return null;
   const d = new Date(raw);
   return isNaN(d.getTime()) ? null : d;
@@ -22,6 +24,13 @@ export const COMING_SOON_UNTIL: Date | null = (() => {
 
 export const SITE_CONFIG = {
   name:        "Physio du Moléson",
+  // Adresse PUBLIQUE du site, la seule que les moteurs doivent indexer :
+  // canonical, og:url, sitemap.xml, robots.txt et le domaine autorisé du
+  // .htaccess en sont tirés au build. C'est le domaine FINAL : tant que le site
+  // tourne sur physio-moleson.cblt.ch, cette adresse de travail reste en
+  // noindex. À la bascule DNS, vérifier si l'adresse retenue est avec ou sans
+  // www (voir README, « Adapter au projet »).
+  url:         "https://physio-moleson.ch",
   tagline:     "Cabinet de physiothérapie à Bulle",
   lang:        "fr",
   description: "Cabinet de physiothérapie à Bulle. Une équipe de cinq thérapeutes diplômé·e·s à votre écoute, au pied du Moléson.",

@@ -1,6 +1,7 @@
 // ─── Gestion des balises meta (SEO + Open Graph + Twitter Card) ───────────────
 
 import { SITE_CONFIG } from "../config/site";
+import { canonicalPath } from "../config/routes";
 
 let _siteName: string = SITE_CONFIG.name;
 let _siteDesc: string = SITE_CONFIG.description;
@@ -36,7 +37,15 @@ export function setPageMeta(meta: PageMeta = {}) {
   const fullTitle   = pageLabel ? `${_siteName} - ${pageLabel}` : _siteName;
   const description = meta.description || _siteDesc || _siteName;
   const type        = meta.type || "website";
-  const url         = window.location.href;
+  // Adresse canonique : toujours sur le domaine public (même consulté depuis
+  // une adresse de travail), sans query, ancre ni slash final, alias ramenés à
+  // leur route. Même valeur que celle des pages générées au build par
+  // vite-plugin-seo.ts, pour ne pas envoyer deux signaux contradictoires.
+  // La normalisation reprend celle de useRoute.
+  const path        = window.location.pathname
+                        .replace(/^\/index\.html$/, "/")
+                        .replace(/(.)\/+$/, "$1");
+  const url         = SITE_CONFIG.url + canonicalPath(path);
 
   document.title = fullTitle;
 
@@ -62,9 +71,22 @@ export function setPageMeta(meta: PageMeta = {}) {
   // explicite, une page valide atteinte depuis la 404 resterait désindexée.
   if (meta.noindex) {
     setMeta("name", "robots", "noindex, follow");
+    setCanonical(null);
   } else {
     removeMeta("name", "robots");
+    setCanonical(url);
   }
+}
+
+function setCanonical(href: string | null) {
+  let el = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  if (!href) { el?.remove(); return; }
+  if (!el) {
+    el = document.createElement("link");
+    el.rel = "canonical";
+    document.head.appendChild(el);
+  }
+  el.href = href;
 }
 
 function setMeta(attr: "name" | "property", key: string, value: string) {

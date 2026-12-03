@@ -16,6 +16,7 @@ import { ACTIVE_THEME, FORCE_COMING_SOON, COMING_SOON_UNTIL } from "./config/sit
 import { THEMES }      from "./themes/index";
 import { Decorations } from "./themes/Decorations";
 import { initMeta, setPageMeta } from "./lib/meta";
+import { PAGE_LABELS } from "./config/routes";
 import { initRebond } from "./lib/rebond";
 import { prechargerPages } from "./hooks/useWordPress";
 
@@ -47,16 +48,6 @@ document.addEventListener("click", (e) => {
   navigate(href);
 });
 
-const PAGE_LABELS: Record<string, string> = {
-  "/cabinet":     "Le cabinet",
-  "/prestations": "Prestations",
-  "/equipe":      "Équipe",
-  "/faq":         "Questions fréquentes",
-  "/contact":     "Contact",
-  "/reservation-sensopro": "Réservation Sensopro",
-  "/conditions-utilisation": "Conditions d'utilisation",
-};
-
 /**
  * Anciennes URL, fusionnées dans la page Prestations par la maquette.
  * Redirigées côté client (remplacement dans l'historique) ; elles ne
@@ -68,7 +59,7 @@ const REDIRECTS: Record<string, string> = {
 };
 
 function getPageLabel(route: string): string | undefined {
-  if (route === "/" || route === "") return undefined;
+  if (route === "/" || route === "") return PAGE_LABELS["/"];
   return PAGE_LABELS[route];
 }
 

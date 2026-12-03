@@ -72,8 +72,8 @@ soulèvement des cartes de prestation au survol. Les règles détaillées sont d
 ├── README.md                   <- Ce fichier
 ├── CLAUDE.md                   <- Guide pour l'assistant Claude Code
 ├── doc/                        <- Notes de projet (résumés, décisions)
-├── public/                     <- Assets statiques livrés tels quels (favicon, robots.txt,
-│                               sitemap.xml, .htaccess, page de maintenance)
+├── public/                     <- Assets statiques livrés dans dist/ (favicon, .htaccess,
+│                               page de maintenance) — sitemap.xml et robots.txt sont générés
 └── src/
     ├── main.tsx                <- Point d'entrée Vite
     ├── App.tsx                 <- Shell de l'app + table de routage
@@ -197,10 +197,39 @@ Règles à respecter côté WordPress, toutes apprises à nos dépens :
 Les principaux points d'entrée de configuration :
 
 - `src/config/site.ts`
-  - `SITE_CONFIG` — nom du site, langue, description (utilisés comme valeurs par défaut pour les meta tags)
+  - `SITE_CONFIG` — nom du site, **adresse publique (`url`)**, langue, description (utilisés comme valeurs par défaut pour les meta tags)
   - `NAV_ITEMS` — items de navigation
   - `ACTIVE_THEME` — sélectionne le thème visuel actif (voir [src/themes/](src/themes/))
 - `src/hooks/useWordPress.ts` — une requête GraphQL et sa fonction de mapping `fromGQL*` par page ; c'est là qu'on adapte un champ ACF renommé
+
+### Adapter au projet
+
+`sitemap.xml`, `robots.txt`, les pages HTML de `_pages/`, l'en-tête d'`index.html` et le domaine du
+`.htaccess` sont **générés au build** (CI comprise) par [vite-plugin-seo.ts](vite-plugin-seo.ts), un
+fichier générique identique à celui du blueprint. On ne les modifie jamais à la main : on change
+leur source, puis on rebuilde.
+
+| À adapter | Où | Valeur actuelle / effet |
+|---|---|---|
+| **Domaine public** | `SITE_CONFIG.url` dans [src/config/site.ts](src/config/site.ts) | `https://physio-moleson.ch` — le domaine **final**. URL du sitemap, de `robots.txt`, des canonical et `og:url` ; **seul domaine indexable** dans le `.htaccess` (avec ou sans `www`). |
+| Nom et description | `SITE_CONFIG.name`, `SITE_CONFIG.description` | `<title>`, description et `og:*` de chaque page générée et d'`index.html`. |
+| Pages à référencer | `INDEXABLE_ROUTES` et `PAGE_LABELS` dans [src/config/routes.ts](src/config/routes.ts) | Une nouvelle route publique s'ajoute ici **et** dans `resolvePage()` ([src/App.tsx](src/App.tsx)). |
+| Alias d'URL | `CANONICAL_ALIASES` dans [src/config/routes.ts](src/config/routes.ts) | Aucun aujourd'hui (`/services` et `/sensopro` sont *redirigées* par `REDIRECTS` dans App.tsx). |
+| Adresse de WordPress | variable GitHub `VITE_WP_URL` | Appels d'API uniquement. Peut différer du domaine public. |
+
+**Préproduction.** Le site tourne aujourd'hui sur `physio-moleson.cblt.ch` ; l'ancien site Wix
+occupe encore `physio-moleson.ch`. Comme `SITE_CONFIG.url` porte déjà le domaine final,
+`physio-moleson.cblt.ch` reste en `noindex` et le jour de la bascule il n'y a rien à rebuilder.
+
+**À la bascule DNS — à faire à la main :**
+
+1. **`www` ou pas ?** Aujourd'hui (Wix), `physio-moleson.ch` redirige vers `www.physio-moleson.ch`.
+   Si le nouvel hébergement garde cette redirection, passer `SITE_CONFIG.url` à
+   `https://www.physio-moleson.ch`, puis rebuilder et redéployer : la canonical et le sitemap
+   doivent porter l'adresse **finale**, celle qui répond sans redirection.
+2. Décommenter dans [public/.htaccess](public/.htaccess) le bloc de redirection vers le domaine
+   canonique, **une fois** DNS et certificat en place (le domaine y est déjà injecté).
+3. Search Console : déclarer le domaine, y soumettre `https://<domaine>/sitemap.xml`.
 
 > **ATTENTION** : ne jamais pointer un environnement de développement local vers la base WordPress de production.
 
@@ -223,7 +252,9 @@ npm run preview
 
 ### Vérifier la qualité du code
 
-Le typecheck est intégré à la commande de build (`tsc && vite build`). Pour le lancer seul :
+Le typecheck est intégré à la commande de build (`tsc && tsc -p tsconfig.node.json --noEmit && vite build`) :
+le code de l'app d'une part, `vite.config.ts` et le plugin de build (avec les types Node) d'autre part.
+Pour le lancer seul (le second avec `npx tsc -p tsconfig.node.json --noEmit`) :
 
 ```shell
 npx tsc --noEmit
@@ -237,7 +268,12 @@ Aucun linter ni formateur n'est préconfiguré.
 
 1. `VITE_WP_URL` est définie **une seule fois**, dans les variables du dépôt GitHub.
 2. La CI builde à chaque push sur `main` et publie un `dist.zip`.
-3. On télécharge ce zip et on le décompresse dans le web root du serveur.
+3. On télécharge ce zip, on **supprime le dossier `_pages/`** du serveur, puis on décompresse le
+   zip dans le web root.
+
+> **Pourquoi supprimer `_pages/` d'abord** : le zip se décompresse *par-dessus* l'existant, sans
+> rien effacer. Une page générée pour une route depuis retirée resterait sinon servie aux moteurs.
+> Le dossier est entièrement régénéré à chaque build.
 
 Il n'y a rien à configurer sur le serveur de destination, et rien à modifier après
 déploiement.
@@ -293,8 +329,8 @@ ne charge aucun contenu.
 Onglet **Actions** du dépôt → dernier run → section *Artifacts* → **dist**.
 
 Le téléchargement produit un `dist.zip` dont la **racine** contient directement
-`index.html`, `assets/` et `.htaccess` : il se décompresse tel quel dans le web root, sans
-sous-dossier à aplatir.
+`index.html`, `assets/`, `_pages/`, `.htaccess`, `sitemap.xml` et `robots.txt` : il se
+décompresse tel quel dans le web root, sans sous-dossier à aplatir.
 
 Le déclencheur manuel (`Run workflow`) accepte une URL WordPress ponctuelle en paramètre,
 pratique pour produire un build de recette sans toucher à la variable du dépôt.
@@ -348,22 +384,23 @@ Trois points de conception à connaître :
 Le routing utilise l'History API : toute URL profonde (`/services`) doit renvoyer
 `index.html`, sinon le serveur répond 404.
 
-**Apache — rien à faire.** [public/.htaccess](public/.htaccess) est copié tel quel dans `dist/`
-au build : décompressez le zip dans le web root et tout est actif. Deux prérequis côté serveur :
+**Apache — rien à faire.** [public/.htaccess](public/.htaccess) est copié dans `dist/` au build,
+ses jetons de domaine remplacés depuis `SITE_CONFIG.url` : décompressez le zip dans le web root et tout est actif. Deux prérequis côté serveur :
 `mod_rewrite` actif et `AllowOverride All` sur le vhost — sans ce dernier, Apache ignore le
 fichier sans le moindre message.
 
-Au-delà de la réécriture, le fichier prend en charge cinq choses, chacune commentée sur place :
+Au-delà de la réécriture, le fichier prend en charge six choses, chacune commentée sur place :
 
 | Bloc | Rôle |
 |---|---|
-| `X-Robots-Tag` hors domaine canonique | Seul `physio-moleson.ch` est indexable ; les adresses de recette Infomaniak servent la même racine et resteraient sinon indexées en double. |
+| `X-Robots-Tag` hors domaine canonique | Seul le domaine de `SITE_CONFIG.url` (avec ou sans `www`) est indexable ; les adresses de recette servent la même racine et resteraient sinon indexées en double. |
 | `DirectoryIndex` | Tranche entre `index.html` et `index.php` quand WordPress partage la racine. Sans effet sinon. |
 | Mode maintenance | Voir la section précédente. |
 | `/index.html` → `/` | Évite que l'accueil soit accessible, et indexé, sous deux URL. |
-| Cache et compression | Assets hashés immuables, `index.html` jamais caché, fichiers de `public/` à une heure. |
+| Pages pré-générées | Sert `_pages/<route>.html` à la place d'`index.html` quand il existe ; `/_pages/…` en direct répond 404. |
+| Cache et compression | Assets hashés immuables, `.html` jamais cachés, fichiers de `public/` à une heure. |
 
-Un bloc de redirection 301 des alias vers `physio-moleson.ch` est présent mais **commenté** :
+Un bloc de redirection 301 des alias vers le domaine canonique est présent mais **commenté** :
 à activer après la bascule DNS et l'émission du certificat, pas avant.
 
 > Le cas du favicon mérite un mot : **Infomaniak pose ses propres en-têtes de cache au niveau
@@ -375,7 +412,13 @@ Un bloc de redirection 301 des alias vers `physio-moleson.ch` est présent mais 
 
 ```nginx
 location / {
-  try_files $uri $uri/ /index.html;
+  # _pages/ : pages pré-générées au build (titre, description, canonical).
+  try_files $uri /_pages$uri.html $uri/ /index.html;
+}
+
+# Pas d'accès direct aux pages pré-générées (contenu dupliqué).
+location ^~ /_pages/ {
+  internal;
 }
 
 # Accueil canonique : une seule URL pour la home.
@@ -404,10 +447,16 @@ comme une page valide — un « soft 404 ». Trois pièces répondent à ça :
   routes unique ; lorsqu'elle ne reconnaît pas la route, la page reçoit
   `<meta name="robots" content="noindex, follow">`. Une route ajoutée à cette table est donc
   automatiquement considérée comme valide, sans second endroit à tenir à jour.
-- **[public/sitemap.xml](public/sitemap.xml)** — à maintenir **à la main**, rien ne le régénère.
-  Il décrit les routes du front React, pas les permaliens WordPress : le front WP est fermé et ses
-  URL ne correspondent à aucune route ici, donc `/wp-sitemap.xml` n'a rien à y faire.
-- **[public/robots.txt](public/robots.txt)** — pointe vers le sitemap en URL absolue.
+- **Les pages pré-générées.** Pour chaque route de `INDEXABLE_ROUTES`, le build écrit
+  `_pages/<route>.html` : une copie d'`index.html` avec le bon titre, la description, la canonical
+  et les `og:*`. Les moteurs qui n'exécutent pas le JS et les aperçus de liens (WhatsApp,
+  LinkedIn…) voient donc la vraie page. Le JS reprend ensuite la main et
+  [src/lib/meta.ts](src/lib/meta.ts) maintient les mêmes balises pendant la navigation.
+- **`sitemap.xml` et `robots.txt`**, générés au build. Le sitemap décrit les routes du front React,
+  pas les permaliens WordPress : le front WP est fermé et ses URL ne correspondent à aucune route
+  ici, donc `/wp-sitemap.xml` n'a rien à y faire.
+
+Tout se règle depuis `src/config/` : voir [Adapter au projet](#adapter-au-projet).
 
 ## Contribuer
 

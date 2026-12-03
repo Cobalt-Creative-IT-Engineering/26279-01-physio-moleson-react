@@ -1,5 +1,11 @@
 # Configuration Apache pour le déploiement de dist/.
-# Copié tel quel dans dist/ par Vite — décompressez le zip dans le web root, rien à ajouter.
+# Copié dans dist/ par Vite — décompressez le zip dans le web root, rien à ajouter.
+#
+# JETONS : les valeurs entre doubles accolades (SITE_URL, SITE_HOST,
+# SITE_HOST_REGEX, SITE_DOMAIN_REGEX) sont remplacées au build par
+# vite-plugin-seo.ts, à partir de SITE_CONFIG.url (src/config/site.ts). Ne les
+# remplacez pas à la main ici : changez SITE_CONFIG.url. Un jeton inconnu fait
+# échouer le build.
 # Prérequis côté serveur : mod_rewrite actif et "AllowOverride All" sur le vhost,
 # sans quoi ce fichier est purement et simplement ignoré.
 
@@ -17,27 +23,32 @@
 # L'en-tête couvre tout ce que sert le serveur — sitemap et fichiers statiques
 # compris — ce que robots.txt ne sait pas faire.
 #
-# Domaine canonique du projet : physio-moleson.ch. Les adresses de recette
-# Infomaniak (*.preview.infomaniak.website et consorts) servent la même racine et
-# se retrouvent donc en noindex, ce qui est le comportement voulu.
+# Le domaine vient de SITE_CONFIG.url (physio-moleson.ch), avec ou sans www.
+# Les adresses de travail (physio-moleson.cblt.ch, *.preview.infomaniak.website
+# et consorts) servent la même racine et se retrouvent donc en noindex, ce qui
+# est le comportement voulu jusqu'à la bascule DNS.
 # ---------------------------------------------------------------------------
 <IfModule mod_headers.c>
-  SetEnvIfNoCase Host "^(www\\.)?physio-moleson\\.ch$" CANONICAL_HOST
+  SetEnvIfNoCase Host "^(www\.)?{{SITE_DOMAIN_REGEX}}$" CANONICAL_HOST
   Header always set X-Robots-Tag "noindex, nofollow" env=!CANONICAL_HOST
 </IfModule>
 
 # ---------------------------------------------------------------------------
 # À ACTIVER APRÈS LA BASCULE DNS — redirection vers le domaine canonique
 #
-# Une fois physio-moleson.ch en service avec son certificat, décommentez : les
+# Une fois le domaine public en service avec son certificat, décommentez : les
 # autres noms redirigent alors vers lui au lieu de servir un site concurrent.
+# Si WordPress partage la racine et reste configuré sur une autre adresse,
+# excluez ses chemins (ligne commentée ci-dessous) : sans quoi WordPress et
+# cette règle se renvoient /wp-admin en boucle.
 #
 # N'activez pas ces lignes AVANT que DNS et certificat soient en place : elles
 # renverraient les visiteurs vers une adresse qui ne répond pas encore.
 # ---------------------------------------------------------------------------
 # <IfModule mod_rewrite.c>
-#   RewriteCond %{HTTP_HOST} !^physio-moleson\.ch$ [NC]
-#   RewriteRule ^ https://physio-moleson.ch%{REQUEST_URI} [R=301,L]
+#   RewriteCond %{HTTP_HOST} !^{{SITE_HOST_REGEX}}$ [NC]
+#   # RewriteCond %{REQUEST_URI} !^/(wp-admin|wp-content|wp-includes|wp-json|wp-login\.php|xmlrpc\.php|graphql)
+#   RewriteRule ^ {{SITE_URL}}%{REQUEST_URI} [R=301,L]
 # </IfModule>
 
 # ---------------------------------------------------------------------------
@@ -191,6 +202,31 @@ ErrorDocument 503 /.infomaniak-maintenance.html
 </IfModule>
 
 # ---------------------------------------------------------------------------
+# Pages pré-générées pour les moteurs et les aperçus de liens
+#
+# Le build (vite-plugin-seo.ts) écrit dans _pages/ une copie d'index.html par
+# page publique — /cabinet → _pages/cabinet.html, /faq →
+# _pages/faq.html — avec le bon titre, la description, la canonical
+# et les balises og:*. Quand ce fichier existe, il est servi à la place
+# d'index.html ; sinon on retombe sur la réécriture SPA ci-dessous. Le JS
+# démarre ensuite exactement comme depuis index.html.
+#
+# Doit rester APRÈS la maintenance et AVANT la réécriture SPA (son [L]).
+# ---------------------------------------------------------------------------
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Pas d'accès direct à /_pages/… : chaque page serait sinon indexable sous
+  # deux adresses. THE_REQUEST ne voit que la requête d'origine, pas la
+  # réécriture interne ci-dessous.
+  RewriteCond %{THE_REQUEST} \s/+_pages/ [NC]
+  RewriteRule ^ - [R=404,L]
+
+  RewriteCond %{DOCUMENT_ROOT}/_pages%{REQUEST_URI}.html -f
+  RewriteRule ^ /_pages%{REQUEST_URI}.html [L]
+</IfModule>
+
+# ---------------------------------------------------------------------------
 # Réécriture SPA
 # Le routing passe par l'History API : toute URL profonde doit renvoyer index.html,
 # sinon Apache répond 404 sur /articles/mon-article et consorts.
@@ -237,7 +273,8 @@ ErrorDocument 503 /.infomaniak-maintenance.html
   # ce qui donne une page blanche impossible à diagnostiquer côté client.
   # La page de maintenance est soumise à la même règle : mise en cache, elle
   # continuerait de s'afficher chez le visiteur après la fin de la maintenance.
-  <FilesMatch "^(index\.html|\.infomaniak-maintenance\.html)$">
+  # Les pages de _pages/ référencent les mêmes assets : tout .html est concerné.
+  <FilesMatch "\.html$">
     Header set Cache-Control "no-cache, must-revalidate"
   </FilesMatch>
 </IfModule>
