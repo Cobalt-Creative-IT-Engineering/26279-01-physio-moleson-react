@@ -61,6 +61,26 @@
 # </IfModule>
 
 # ---------------------------------------------------------------------------
+# HTTPS obligatoire
+#
+# Sans cette règle, http:// sert le site en 200 : chaque page existe en double
+# (http et https) aux yeux de Google. On reste sur le MÊME hôte (%{HTTP_HOST}) :
+# ce n'est pas une redirection de domaine, www reste www.
+#
+# Deux conditions, et non %{HTTPS} seul : chez Infomaniak, le HTTPS peut se
+# terminer sur un proxy en amont, et Apache voit alors une requête en http même
+# quand le visiteur est en https. Tester %{HTTPS} seul ferait boucler la
+# redirection. On ne redirige que si NI Apache NI le proxy (X-Forwarded-Proto)
+# ne signalent du https.
+# ---------------------------------------------------------------------------
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+</IfModule>
+
+# ---------------------------------------------------------------------------
 # Arbitrage index.html / index.php
 #
 # Sans effet sur un hébergement dédié au front : il n'y a pas d'index.php, Apache
