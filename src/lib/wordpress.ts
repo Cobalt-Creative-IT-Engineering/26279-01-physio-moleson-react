@@ -118,7 +118,7 @@ async function fetcher<T>(url: string): Promise<T> {
  * devient un chemin relatif, pris en charge par la navigation SPA ; les
  * liens réellement externes sont laissés tels quels.
  */
-const HOTES_INTERNES = new Set(["localhost", "127.0.0.1", "physio-moleson.ch", "www.physio-moleson.ch"]);
+const HOTES_INTERNES = new Set(["localhost", "127.0.0.1", "physio-moleson.ch", "www.physio-moleson.ch", "physio-moleson.cblt.ch"]);
 export function lienInterne(url: string): string {
   if (!/^https?:\/\//i.test(url)) return url;
   try {
