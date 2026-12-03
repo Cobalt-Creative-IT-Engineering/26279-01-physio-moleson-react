@@ -72,7 +72,8 @@ soulèvement des cartes de prestation au survol. Les règles détaillées sont d
 ├── README.md                   <- Ce fichier
 ├── CLAUDE.md                   <- Guide pour l'assistant Claude Code
 ├── doc/                        <- Notes de projet (résumés, décisions)
-├── public/                     <- Assets statiques livrés dans dist/ (favicon, .htaccess,
+├── htaccess.template           <- Modèle du .htaccess (jetons) : le build écrit dist/.htaccess. NE PAS DÉPLOYER
+├── public/                     <- Assets statiques livrés dans dist/ (favicon,
 │                               page de maintenance) — sitemap.xml et robots.txt sont générés
 └── src/
     ├── main.tsx                <- Point d'entrée Vite

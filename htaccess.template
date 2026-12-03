@@ -75,6 +75,22 @@
 </IfModule>
 
 # ---------------------------------------------------------------------------
+# Fichiers WordPress à ne pas exposer
+#
+# Quand WordPress partage la racine, readme.html et license.txt / licence.txt
+# (version française) affichent la version de WordPress installée : une aide
+# pour qui cherche une faille connue. wp-config.php n'est jamais utile en accès
+# direct. Sans effet sur un hébergement dédié au front (fichiers absents).
+# xmlrpc.php n'est PAS bloqué ici : certaines applications (Jetpack, appli
+# mobile WordPress) en ont besoin. Ajoutez-le si le projet n'en utilise aucune.
+# ---------------------------------------------------------------------------
+<FilesMatch "^(readme\.html|license\.txt|licence\.txt|wp-config\.php)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+</FilesMatch>
+
+# ---------------------------------------------------------------------------
 # Mode maintenance
 #
 #   ACTIVER    : créer un fichier vide nommé ".maintenance" à la racine du site,
