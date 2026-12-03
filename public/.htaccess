@@ -131,6 +131,29 @@ ErrorDocument 503 /.infomaniak-maintenance.html
 </IfModule>
 
 # ---------------------------------------------------------------------------
+# Anciennes adresses du site Wix (avant la bascule de décembre 2026)
+#
+# Google garde en index les pages de l'ancien site. Sans règle, elles tombent
+# dans la réécriture SPA : la page 404 de React répond 200 + noindex, et leur
+# référencement est perdu au lieu d'être transmis aux nouvelles pages.
+#   - pages de prestation, de réservation et de tarifs Wix → /prestations (301)
+#   - pages génériques Wix restantes → accueil (301)
+#   - espace membre Wix, sans équivalent → 410 Gone, retiré plus vite de l'index
+# QSD retire les paramètres de réservation Wix de l'URL de destination.
+# Doit rester AVANT la réécriture SPA.
+# ---------------------------------------------------------------------------
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # about-3 = ancienne page Sensopro ; pricing-plans = formules et tarifs des cours.
+  RewriteRule ^(service-page|book-online|booking-calendar|pricing-plans)(/.*)?$ /prestations [R=301,L,NC,QSD]
+  RewriteRule ^about-3/?$ /prestations [R=301,L,NC,QSD]
+  # Autres pages génériques Wix (about, about-1, blank-2, copy-of-…) : sans
+  # correspondance connue, vers l'accueil.
+  RewriteRule ^(about(-\d+)?|blank(-\d+)?|copy-of-[^/]+)/?$ / [R=301,L,NC,QSD]
+  RewriteRule ^(account|profile|members-area)(/.*)?$ - [G,L,NC]
+</IfModule>
+
+# ---------------------------------------------------------------------------
 # Connexion WordPress sur /login
 #
 # /login n'est ni un fichier ni un dossier : sans cette règle, la réécriture SPA
