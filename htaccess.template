@@ -1,5 +1,14 @@
-# Configuration Apache pour le déploiement de dist/.
-# Copié dans dist/ par Vite — décompressez le zip dans le web root, rien à ajouter.
+#! ===========================================================================
+#!  MODÈLE — NE PAS DÉPLOYER CE FICHIER.
+#!  Le .htaccess à mettre en ligne est celui de dist.zip (ou de dist/ après
+#!  `npm run build`). Déployé tel quel, ce modèle met TOUT le site en noindex :
+#!  ses jetons de domaine ne sont pas remplacés.
+#!  Ce modèle est hors de public/ exprès : public/ est copié tel quel, et c'est
+#!  ainsi qu'un .htaccess aux jetons non remplacés est parti en production.
+#!  (Les lignes « #! » sont retirées au build.)
+#! ===========================================================================
+# Configuration Apache pour le déploiement de dist/. Le build (vite-plugin-seo.ts)
+# en écrit dist/.htaccess — décompressez le zip dans le web root, rien à ajouter.
 #
 # JETONS : les valeurs entre doubles accolades (SITE_URL, SITE_HOST,
 # SITE_HOST_REGEX, SITE_DOMAIN_REGEX) sont remplacées au build par

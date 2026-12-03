@@ -61,7 +61,7 @@ jobs:
         with:
           name: dist
           path: dist
-          # public/.htaccess est un fichier CACHÉ, et upload-artifact les exclut par
+          # dist/.htaccess est un fichier CACHÉ, et upload-artifact les exclut par
           # défaut (include-hidden-files: false). Sans cette ligne, le zip téléchargé
           # arrive sans .htaccess et les deep links tombent en 404 après déploiement.
           include-hidden-files: true

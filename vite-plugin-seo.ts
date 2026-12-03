@@ -19,14 +19,20 @@
 //                             og:*. Servie par .htaccess à la place d'index.html ;
 //                             le JS prend ensuite le relais comme d'habitude.
 //   - sitemap.xml, robots.txt
-//   - .htaccess               public/.htaccess dont les jetons de domaine
-//                             (voir HTACCESS_TOKENS) sont remplacés.
+//   - .htaccess               htaccess.template (racine du projet) dont les
+//                             jetons de domaine (voir htaccessTokens) sont
+//                             remplacés. Le modèle n'est volontairement PAS dans
+//                             public/ : il en serait copié tel quel, et un
+//                             .htaccess aux jetons non remplacés, déployé par
+//                             erreur, met tout le site en noindex sans aucune
+//                             erreur visible (arrivé en production). Le seul
+//                             .htaccess qui existe est donc celui de dist/.
 //
 // Les pages sont rangées sous _pages/ et non en dist/projet/index.html : un
 // DOSSIER /projet ferait rediriger Apache vers /projet/ (DirectorySlash), et une
 // route ne pourrait être à la fois une page et le parent d'autres pages.
 
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Plugin } from "vite";
 
@@ -63,11 +69,12 @@ export interface SeoOptions {
 }
 
 const PLACEHOLDER_HOST = "votre-domaine.ch";
+const HTACCESS_TEMPLATE = "htaccess.template";
 
 export function seoPages(options: SeoOptions): Plugin {
   const origin = options.siteUrl.replace(/\/+$/, "");
   const host = new URL(origin).host;
-  let outDir = "dist";
+  let root = process.cwd();
 
   const absolute = (pathOrUrl: string) => (/^https?:\/\//.test(pathOrUrl) ? pathOrUrl : origin + pathOrUrl);
   const defaultImage = options.defaultImage ? absolute(options.defaultImage) : undefined;
@@ -81,7 +88,7 @@ export function seoPages(options: SeoOptions): Plugin {
     enforce: "post",
 
     configResolved(config) {
-      outDir = resolve(config.root, config.build.outDir);
+      root = config.root;
     },
 
     async generateBundle(_options, bundle) {
@@ -132,28 +139,34 @@ export function seoPages(options: SeoOptions): Plugin {
 
       this.emitFile({ type: "asset", fileName: "sitemap.xml", source: renderSitemap(all, origin) });
       this.emitFile({ type: "asset", fileName: "robots.txt", source: renderRobots(origin) });
-    },
 
-    // public/ est copié tel quel dans dist/ : on remplace les jetons du
-    // .htaccess une fois tout écrit.
-    closeBundle() {
-      const file = resolve(outDir, ".htaccess");
-      if (!existsSync(file)) return;
-      let text = readFileSync(file, "utf8");
+      // Ancienne disposition : un .htaccess dans public/ serait copié tel quel
+      // et écraserait celui-ci. On refuse plutôt que de laisser le doute.
+      if (existsSync(resolve(root, "public/.htaccess"))) {
+        this.error(`public/.htaccess ne doit plus exister : déplacez-le en ${HTACCESS_TEMPLATE} à la racine du projet.`);
+      }
+      const templateFile = resolve(root, HTACCESS_TEMPLATE);
+      if (!existsSync(templateFile)) {
+        this.warn(`${HTACCESS_TEMPLATE} introuvable : dist/ part sans .htaccess (liens profonds en 404 sur Apache).`);
+        return;
+      }
+      // Les lignes « #! » ne concernent que le modèle (avertissement « ne pas
+      // déployer ») : retirées du fichier généré.
+      let text = readFileSync(templateFile, "utf8").replace(/^#!.*\n/gm, "");
       for (const [token, value] of Object.entries(htaccessTokens(host, origin))) {
         text = text.split(`{{${token}}}`).join(value);
       }
       const leftover = text.match(/\{\{[A-Z_]+\}\}/);
       if (leftover) {
-        throw new Error(`public/.htaccess : jeton inconnu ${leftover[0]}. Jetons disponibles : ${Object.keys(htaccessTokens(host, origin)).join(", ")}.`);
+        this.error(`${HTACCESS_TEMPLATE} : jeton inconnu ${leftover[0]}. Jetons disponibles : ${Object.keys(htaccessTokens(host, origin)).join(", ")}.`);
       }
-      writeFileSync(file, text);
+      this.emitFile({ type: "asset", fileName: ".htaccess", source: text });
     },
   };
 }
 
 /**
- * Jetons remplacés dans public/.htaccess, écrits entre doubles accolades.
+ * Jetons remplacés dans htaccess.template, écrits entre doubles accolades.
  * Exemple avec siteUrl = https://www.exemple.ch :
  *   SITE_URL           https://www.exemple.ch
  *   SITE_HOST          www.exemple.ch

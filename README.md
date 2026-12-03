@@ -227,7 +227,7 @@ occupe encore `physio-moleson.ch`. Comme `SITE_CONFIG.url` porte déjà le domai
    Si le nouvel hébergement garde cette redirection, passer `SITE_CONFIG.url` à
    `https://www.physio-moleson.ch`, puis rebuilder et redéployer : la canonical et le sitemap
    doivent porter l'adresse **finale**, celle qui répond sans redirection.
-2. Décommenter dans [public/.htaccess](public/.htaccess) le bloc de redirection vers le domaine
+2. Décommenter dans [htaccess.template](htaccess.template) le bloc de redirection vers le domaine
    canonique, **une fois** DNS et certificat en place (le domaine y est déjà injecté).
 3. Search Console : déclarer le domaine, y soumettre `https://<domaine>/sitemap.xml`.
 
@@ -353,7 +353,7 @@ zip comme tous les fichiers de `public/`. Elle est autonome (styles en ligne) et
 d'aucun asset du bundle.
 
 Le **point initial du nom est imposé par Infomaniak**, qui attend ce fichier exact dans le web
-root : ne pas le renommer. Deux conséquences traitées dans [public/.htaccess](public/.htaccess) —
+root : ne pas le renommer. Deux conséquences traitées dans [htaccess.template](htaccess.template) —
 c'est un fichier caché, donc `include-hidden-files: true` est indispensable côté CI, et un bloc
 `<Files>` rouvre explicitement son accès, beaucoup d'hébergements refusant les fichiers en point
 par défaut.
@@ -376,7 +376,7 @@ Trois points de conception à connaître :
   que la page de maintenance *est* le contenu du site, avec un risque de désindexation. Le 503,
   accompagné d'un en-tête `Retry-After`, signale une indisponibilité temporaire.
 - **Un contournement par IP est prévu**, commenté en tête du bloc dans
-  [public/.htaccess](public/.htaccess) : renseignez votre IP publique pour continuer à
+  [htaccess.template](htaccess.template) : renseignez votre IP publique pour continuer à
   consulter le site pendant que les visiteurs voient la page.
 
 ### Réécriture SPA
@@ -384,7 +384,7 @@ Trois points de conception à connaître :
 Le routing utilise l'History API : toute URL profonde (`/services`) doit renvoyer
 `index.html`, sinon le serveur répond 404.
 
-**Apache — rien à faire.** [public/.htaccess](public/.htaccess) est copié dans `dist/` au build,
+**Apache — rien à faire.** [htaccess.template](htaccess.template) est écrit en `dist/.htaccess` au build,
 ses jetons de domaine remplacés depuis `SITE_CONFIG.url` : décompressez le zip dans le web root et tout est actif. Deux prérequis côté serveur :
 `mod_rewrite` actif et `AllowOverride All` sur le vhost — sans ce dernier, Apache ignore le
 fichier sans le moindre message.
