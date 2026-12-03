@@ -44,7 +44,7 @@ export const SITE_CONFIG = {
 // non branché : un message d'indisponibilité s'affiche à l'envoi.
 
 export const CONTACT_FORM_ID: string = "752";
-export const TURNSTILE_SITE_KEY: string = "0x4AAAAAAGLtT5qZL2dQwi0d";
+export const TURNSTILE_SITE_KEY: string = "0x4AAAAAAGemgcWOsoFVnutr";
 
 // ─── Navigation principale ────────────────────────────────────────────────
 // Le bouton « Prendre rendez-vous » (ACF `priseDeRendezVousGeneral`) s'ajoute à droite.
