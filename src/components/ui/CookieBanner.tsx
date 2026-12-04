@@ -58,9 +58,10 @@ export function CookieBanner() {
     >
       <div className="mx-auto max-w-3xl pointer-events-auto card p-5 md:p-6 flex flex-col md:flex-row md:items-center gap-4 md:gap-6">
         <p className="flex-1 text-[15px] text-ink">
-          Ce site utilise des cookies afin de vous offrir une expérience optimale
-          de navigation. En continuant de visiter ce site, vous acceptez
-          l'utilisation de ces cookies.{" "}
+          Ce site n'utilise aucun cookie de suivi ni de mesure d'audience.
+          Certains services intégrés (polices Google, carte de la page Contact,
+          protection anti-spam du formulaire) traitent des données techniques,
+          comme votre adresse IP.{" "}
           <a href={PAGE_CONFIDENTIALITE} className="underline underline-offset-2 font-semibold">
             En savoir plus
           </a>
